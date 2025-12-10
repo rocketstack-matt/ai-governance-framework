@@ -1,0 +1,377 @@
+{
+    "$schema": "https://calm.finos.org/release/1.1/meta/calm.json",
+    "unique-id": "rag-system-v1-with-risks",
+    "name": "RAG System Architecture with Risk Annotations",
+    "description": "Retrieval-Augmented Generation (RAG) system architecture with identified AI governance risks mapped to components",
+    "metadata": {
+        "version": "1.0.0",
+        "created": "2025-12-10",
+        "source": "Converted from PlantUML C4 diagram with risk annotations",
+        "diagram-source": "diagrams/rag-system_v1-with-risks.puml",
+        "risk-framework": "AI Governance Framework",
+        "risk-reference": "https://github.com/rocketstack-matt/ai-governance-framework"
+    },
+    "nodes": [
+        {
+            "unique-id": "user",
+            "node-type": "actor",
+            "name": "User",
+            "description": "End user who performs queries against the RAG system"
+        },
+        {
+            "unique-id": "tests",
+            "node-type": "service",
+            "name": "Tests",
+            "description": "Test suite providing system validation",
+            "metadata": {
+                "risks": ["RI-5", "RI-6", "RI-11", "RI-14"],
+                "risk-description": "Inadequate testing, insufficient test coverage, lack of human feedback mechanisms, absence of traceability"
+            }
+        },
+        {
+            "unique-id": "private-knowledge-source",
+            "node-type": "database",
+            "name": "Private Knowledge Data Source",
+            "description": "Raw organizational data storage containing source documents and information",
+            "metadata": {
+                "risks": ["RI-19", "RI-23"],
+                "risk-description": "Inadequate data encryption at rest, compromised credentials exposing sensitive data"
+            }
+        },
+        {
+            "unique-id": "data-processor-filtering",
+            "node-type": "service",
+            "name": "Data Processor and Filtering",
+            "description": "Service that processes and filters raw data for quality and relevance",
+            "metadata": {
+                "risks": ["RI-9", "RI-19", "RI-23"],
+                "risk-description": "Inadequate data filtering, encryption at rest issues, credential compromise"
+            }
+        },
+        {
+            "unique-id": "refined-knowledge-source",
+            "node-type": "database",
+            "name": "Refined Knowledge Data Source",
+            "description": "Cleaned and processed data ready for embedding generation",
+            "metadata": {
+                "risks": ["RI-2", "RI-19"],
+                "risk-description": "Data poisoning through malicious inputs, inadequate encryption at rest"
+            }
+        },
+        {
+            "unique-id": "vector-data-loader",
+            "node-type": "service",
+            "name": "Vector Data Loader",
+            "description": "Service that converts processed text data to vector embeddings",
+            "metadata": {
+                "risks": ["RI-1", "RI-2", "RI-8"],
+                "risk-description": "Data leakage during embedding, data poisoning, model version drift"
+            }
+        },
+        {
+            "unique-id": "vector-database",
+            "node-type": "database",
+            "name": "Vector Database",
+            "description": "Vector store containing embeddings for semantic retrieval",
+            "metadata": {
+                "risks": ["RI-2", "RI-16"],
+                "risk-description": "Data poisoning, failure to preserve source access controls"
+            }
+        },
+        {
+            "unique-id": "user-query",
+            "node-type": "service",
+            "name": "User Query",
+            "description": "Query input interface accepting user requests",
+            "metadata": {
+                "risks": ["RI-10", "RI-18", "RI-20"],
+                "risk-description": "Prompt injection attacks, insufficient agent authority controls, inadequate MCP server governance"
+            }
+        },
+        {
+            "unique-id": "query-processing",
+            "node-type": "service",
+            "name": "Query Processing",
+            "description": "Service orchestrating the RAG pipeline from query to response",
+            "metadata": {
+                "risks": ["RI-1", "RI-2", "RI-4", "RI-16", "RI-17"],
+                "risk-description": "Data leakage, data poisoning, lack of observability, failure to preserve access controls, inadequate filtering"
+            }
+        },
+        {
+            "unique-id": "embeddings-endpoint",
+            "node-type": "service",
+            "name": "Embeddings Endpoint",
+            "description": "API service generating text embeddings from input",
+            "metadata": {
+                "risks": ["RI-1", "RI-7", "RI-8", "RI-22"],
+                "risk-description": "Data leakage, inadequate legal frameworks, model version drift, multi-agent isolation issues"
+            }
+        },
+        {
+            "unique-id": "embeddings-model",
+            "node-type": "data-asset",
+            "name": "Embeddings Model",
+            "description": "Text embedding model weights and data",
+            "metadata": {
+                "risks": ["RI-5", "RI-6", "RI-8", "RI-11", "RI-16"],
+                "risk-description": "Inadequate acceptance testing, insufficient test coverage, model version drift, lack of feedback loops, access control preservation"
+            }
+        },
+        {
+            "unique-id": "inference-endpoint",
+            "node-type": "service",
+            "name": "Inference Endpoint",
+            "description": "API service handling LLM inference requests",
+            "metadata": {
+                "risks": ["RI-1", "RI-7", "RI-8", "RI-22"],
+                "risk-description": "Data leakage, inadequate legal frameworks, model version drift, multi-agent isolation issues"
+            }
+        },
+        {
+            "unique-id": "llm-model",
+            "node-type": "data-asset",
+            "name": "LLM Model",
+            "description": "Large language model weights and data for generation",
+            "metadata": {
+                "risks": ["RI-4", "RI-5", "RI-6", "RI-8", "RI-11", "RI-16", "RI-17"],
+                "risk-description": "Lack of observability, inadequate acceptance testing, insufficient test coverage, model version drift, lack of feedback loops, access control preservation, inadequate filtering"
+            }
+        }
+    ],
+    "relationships": [
+        {
+            "unique-id": "user-to-query",
+            "description": "Submits query requests to",
+            "relationship-type": {
+                "interacts": {
+                    "actor": "user",
+                    "nodes": ["user-query"]
+                }
+            }
+        },
+        {
+            "unique-id": "tests-to-query-validation",
+            "description": "Sends validated test queries to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "tests"
+                    },
+                    "destination": {
+                        "node": "user-query"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "query-to-tests-response",
+            "description": "Returns test responses to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "user-query"
+                    },
+                    "destination": {
+                        "node": "tests"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "raw-to-processing",
+            "description": "Provides raw data to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "private-knowledge-source"
+                    },
+                    "destination": {
+                        "node": "data-processor-filtering"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "processing-to-refined",
+            "description": "Stores processed data in",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "data-processor-filtering"
+                    },
+                    "destination": {
+                        "node": "refined-knowledge-source"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "refined-to-loader",
+            "description": "Provides refined data to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "refined-knowledge-source"
+                    },
+                    "destination": {
+                        "node": "vector-data-loader"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "loader-to-vector-db",
+            "description": "Stores vector embeddings in",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "vector-data-loader"
+                    },
+                    "destination": {
+                        "node": "vector-database"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "loader-to-embedding-endpoint",
+            "description": "Requests embeddings from",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "vector-data-loader"
+                    },
+                    "destination": {
+                        "node": "embeddings-endpoint"
+                    }
+                }
+            },
+            "protocol": "HTTPS"
+        },
+        {
+            "unique-id": "embedding-model-to-endpoint",
+            "description": "Provides embeddings to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "embeddings-model"
+                    },
+                    "destination": {
+                        "node": "embeddings-endpoint"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "endpoint-to-embedding-model",
+            "description": "Sends text for embedding to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "embeddings-endpoint"
+                    },
+                    "destination": {
+                        "node": "embeddings-model"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "user-query-to-processing",
+            "description": "Forwards user input to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "user-query"
+                    },
+                    "destination": {
+                        "node": "query-processing"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "query-processing-to-vector-db",
+            "description": "Performs vector similarity search in",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "query-processing"
+                    },
+                    "destination": {
+                        "node": "vector-database"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "query-processing-to-embedding-endpoint",
+            "description": "Requests query embedding from",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "query-processing"
+                    },
+                    "destination": {
+                        "node": "embeddings-endpoint"
+                    }
+                }
+            },
+            "protocol": "HTTPS"
+        },
+        {
+            "unique-id": "query-processing-to-inference-endpoint",
+            "description": "Sends inference request with context to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "query-processing"
+                    },
+                    "destination": {
+                        "node": "inference-endpoint"
+                    }
+                }
+            },
+            "protocol": "HTTPS"
+        },
+        {
+            "unique-id": "inference-endpoint-to-llm",
+            "description": "Sends generation requests to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "inference-endpoint"
+                    },
+                    "destination": {
+                        "node": "llm-model"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "llm-to-inference-endpoint",
+            "description": "Returns generated responses to",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "llm-model"
+                    },
+                    "destination": {
+                        "node": "inference-endpoint"
+                    }
+                }
+            }
+        },
+        {
+            "unique-id": "query-to-user-response",
+            "description": "Returns final response to",
+            "relationship-type": {
+                "interacts": {
+                    "actor": "user",
+                    "nodes": ["user-query"]
+                }
+            }
+        }
+    ]
+}
